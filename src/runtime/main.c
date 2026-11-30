@@ -24,6 +24,7 @@
 #include <signal.h>
 #include <unistd.h>
 #include <limits.h>
+#include <errno.h>
 #include <pthread.h>
 #include <sys/stat.h>
 #ifdef __APPLE__
@@ -530,26 +531,32 @@ int main(int argc, char **argv) {
      * 2. Fallback to Documents directory directly if bundle has no exe. */
     const char *home = getenv("HOME");
     static char ios_game_dir[PATH_MAX];
+    static char ios_bundle_dir[PATH_MAX];
     if (home) {
         snprintf(ios_game_dir, sizeof ios_game_dir, "%s/Documents", home);
         mkdir(ios_game_dir, 0755);
         CFBundleRef b = CFBundleGetMainBundle();
         if (b) {
-            CFURLRef u = CFBundleCopyBundleURL(b);
-            if (u) {
-                char bpath[PATH_MAX];
-                if (CFURLGetFileSystemRepresentation(u, true, (UInt8 *)bpath, sizeof bpath)) {
+            CFURLRef urls[2] = { CFBundleCopyBundleURL(b), CFBundleCopyResourcesDirectoryURL(b) };
+            for (int ui = 0; ui < 2; ui++) {
+                CFURLRef u = urls[ui];
+                if (!u) continue;
+                char candidate[PATH_MAX];
+                if (CFURLGetFileSystemRepresentation(u, true, (UInt8 *)candidate, sizeof candidate)) {
                     char bundle_exe[PATH_MAX];
-                    snprintf(bundle_exe, sizeof bundle_exe, "%s/" RA2_EXE_NAME, bpath);
-                    if (access(bundle_exe, F_OK) == 0) {
-                        game = bpath;
-                        hle_set_overlay(bpath, ios_game_dir);
+                    snprintf(bundle_exe, sizeof bundle_exe, "%s/" RA2_EXE_NAME, candidate);
+                    int acc = access(bundle_exe, F_OK);
+                    fprintf(stderr, "[ios_init] probe[%d]: %s -> %d (errno=%d)\n", ui, bundle_exe, acc, acc == 0 ? 0 : errno);
+                    if (acc == 0 && strcmp(game, "game") == 0) {
+                        snprintf(ios_bundle_dir, sizeof ios_bundle_dir, "%s", candidate);
+                        game = ios_bundle_dir;
+                        hle_set_overlay(ios_bundle_dir, ios_game_dir);
                     }
                 }
                 CFRelease(u);
             }
         }
-        if (!game) {
+        if (strcmp(game, "game") == 0) {
             char doc_exe[PATH_MAX];
             snprintf(doc_exe, sizeof doc_exe, "%s/" RA2_EXE_NAME, ios_game_dir);
             if (access(doc_exe, F_OK) == 0) {
