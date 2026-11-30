@@ -1,5 +1,12 @@
 # Command & Conquer: Red Alert 2 & Yuri's Revenge
-### Native iPadOS & iOS Port (`arm64`)
+### Native iPadOS, iOS & visionOS Port (`arm64`)
+
+[![Release](https://img.shields.io/github/v/release/MargeLenders/redalert2-ipad?color=red)](https://github.com/MargeLenders/redalert2-ipad/releases)
+[![Platform](https://img.shields.io/badge/Platform-iPadOS%2016%2B%20%7C%20iOS%2016%2B%20%7C%20visionOS-blue.svg)](https://github.com/MargeLenders/redalert2-ipad)
+[![Architecture](https://img.shields.io/badge/Architecture-ARM64%20(Apple%20Silicon)-orange.svg)](https://github.com/MargeLenders/redalert2-ipad)
+[![Graphics](https://img.shields.io/badge/Graphics-Metal%20%2F%20SDL2-green.svg)](https://www.libsdl.org/)
+[![Engine](https://img.shields.io/badge/Engine-Static%20AOT%20C%20Recompilation-purple.svg)](https://github.com/MargeLenders/redalert2-ipad)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
 > *"Welcome back, Commander."*
 
